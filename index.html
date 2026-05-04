@@ -1,195 +1,892 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Fastify Tools – Hooks, Schema, Throughput & Performance Optimization</title>
-
-<meta name="description" content="Free Fastify tools to analyze hooks, optimize JSON schema validation, measure latency and throughput, and debug plugins, routing, and logging.">
-
-<meta name="keywords" content="
-fastify tools,
-fastify hooks explained,
-fastify performance optimization,
-fastify json schema validation,
-fastify latency tester,
-fastify throughput analyzer,
-fastify plugins debugger,
-fastify routing performance,
-fastify vs express middleware
-">
-
 <meta name="google-site-verification" content="PkLa_ViOo6FAHpvh8SacceMb95o9tePRdrqLNBz9X1M" />
+<meta name="robots" content="index, follow">
 
-<link rel="canonical" href="https://yourdomain.com/fastify-tools/">
+<title>Fastify Lifecycle Hooks Diagram – Interactive Hooks Reference &amp; Examples (2025)</title>
+
+<meta name="description" content="Interactive Fastify lifecycle hooks diagram 2025. Visualize the complete Fastify request lifecycle: onRequest, preParsing, preValidation, preHandler, handler, preSerialization, onSend, onResponse. Animated flow, hook code examples, and error handling guide.">
+
+<meta name="keywords" content="fastify lifecycle hooks diagram, fastify hooks lifecycle, fastify hooks, fastify request lifecycle, fastify onRequest, fastify preHandler, fastify hooks order, fastify hooks examples, fastify hooks reference 2025">
+
+<link rel="canonical" href="https://franrivalbigprojects.github.io/fastify-tools/hooks/">
+
+<meta property="og:title" content="Fastify Lifecycle Hooks Diagram – Interactive Reference 2025">
+<meta property="og:description" content="Interactive animated diagram of Fastify's complete request lifecycle hooks. All hooks explained with code examples.">
+<meta property="og:type" content="website">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
+:root {
+  --bg: #030810;
+  --surface: #06101c;
+  --surface2: #091828;
+  --border: #0e2038;
+  --border2: #142848;
+  --fst: #22c55e;
+  --fst-dim: rgba(34,197,94,0.12);
+  --fst-dim2: rgba(34,197,94,0.05);
+  --fst-glow: rgba(34,197,94,0.2);
+  --err: #f87171;
+  --err-dim: rgba(248,113,113,0.10);
+  --orange: #fb923c;
+  --yellow: #fbbf24;
+  --blue: #60a5fa;
+  --blue-dim: rgba(96,165,250,0.08);
+  --purple: #a78bfa;
+  --teal: #2dd4bf;
+  --text: #b0d4c0;
+  --text-muted: #3a5848;
+  --text-dim: #0f2018;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+  --r: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
 body {
-    font-family: Arial, sans-serif;
-    background: #020617;
-    color: #e2e8f0;
-    margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
 }
 
-.container {
-    max-width: 1200px;
-    margin: auto;
-    padding: 40px 20px;
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 44px 44px;
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
 }
 
-h1, h2, h3 {
-    color: #22c55e;
+header {
+  border-bottom: 1px solid var(--border2);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(3,8,16,0.97);
+  backdrop-filter: blur(12px);
 }
 
-a {
-    color: #4ade80;
-    text-decoration: none;
+.header-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
 }
 
-.tool-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 15px;
-    margin-top: 20px;
+.logo-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fst);
+  background: var(--fst-dim2);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 3px;
+  padding: 3px 9px;
 }
 
-.card {
-    background: #0f172a;
-    padding: 18px;
-    border-radius: 10px;
-    transition: 0.2s;
+.logo-text { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+.logo-text strong { color: var(--fst); }
+
+.wrapper {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+  position: relative;
+  z-index: 1;
 }
 
-.card:hover {
-    background: #1e293b;
+.hero {
+  padding: 44px 0 24px;
+  border-bottom: 1px solid var(--border2);
+  margin-bottom: 22px;
 }
 
-.faq {
-    margin-top: 50px;
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fst);
+  margin-bottom: 12px;
+  opacity: 0.8;
 }
+
+h1 {
+  font-size: clamp(22px, 3.2vw, 30px);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+h1 em { font-style: normal; color: var(--fst); }
+
+.hero-sub {
+  font-size: 15px;
+  color: var(--text-muted);
+  max-width: 620px;
+  line-height: 1.75;
+  margin-bottom: 14px;
+}
+
+.hero-sub strong { color: var(--text); }
+
+/* DIAGRAM */
+.diag-shell {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.diag-topbar {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border2);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topbar-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.btn-sm {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid;
+  background: transparent;
+  transition: opacity 0.15s;
+}
+.btn-sm:hover { opacity: 0.75; }
+.btn-fst  { color: var(--fst); border-color: rgba(34,197,94,0.3); background: var(--fst-dim2); }
+.btn-ghost { color: var(--text-muted); border-color: var(--border2); }
+
+.diag-body {
+  padding: 20px;
+  overflow-x: auto;
+}
+
+/* FLOW DIAGRAM */
+.flow-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-width: 320px;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 0;
+  position: relative;
+}
+
+.flow-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1.5px solid;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 160px;
+  position: relative;
+  user-select: none;
+}
+
+.flow-node:hover { transform: translateY(-2px); }
+
+.flow-node.active-node { box-shadow: 0 0 16px currentColor; }
+
+.fn-phase {
+  font-family: var(--mono);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  opacity: 0.6;
+  margin-bottom: 3px;
+}
+
+.fn-name {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.fn-sub {
+  font-family: var(--mono);
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+.flow-arrow {
+  width: 2px;
+  height: 22px;
+  background: var(--border2);
+  margin: 0 auto;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.flow-arrow::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--border2);
+}
+
+.flow-arrow.active-arrow { background: var(--fst); }
+.flow-arrow.active-arrow::after { border-top-color: var(--fst); }
+.flow-arrow.err-arrow { background: var(--err); }
+.flow-arrow.err-arrow::after { border-top-color: var(--err); }
+
+/* ERROR BRANCH */
+.flow-branch {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  gap: 20px;
+  padding: 0 40px;
+  justify-content: center;
+}
+
+.branch-line {
+  width: 40px;
+  height: 1px;
+  background: var(--err);
+  margin-top: 20px;
+  flex-shrink: 0;
+}
+
+.err-node {
+  padding: 8px 14px;
+  border: 1px solid rgba(248,113,113,0.3);
+  border-radius: 6px;
+  background: rgba(248,113,113,0.05);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--err);
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* DETAIL PANEL */
+.detail-panel {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-top: 3px solid var(--fst);
+  border-radius: 0 0 var(--r) var(--r);
+  padding: 16px;
+  margin-top: 14px;
+}
+
+.dp-name { font-family: var(--mono); font-size: 15px; font-weight: 600; color: var(--fst); margin-bottom: 4px; }
+.dp-desc { font-size: 13px; color: var(--text-muted); line-height: 1.65; margin-bottom: 12px; }
+
+.code-block {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--fst);
+  border-radius: 5px;
+  padding: 12px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.8;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--text-muted);
+}
+
+.ck { color: var(--fst); }
+.cs { color: var(--yellow); }
+.cm { color: var(--text-dim); }
+.ct { color: var(--orange); }
+.cp { color: var(--purple); }
+
+/* HOOKS TABLE */
+.hooks-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--border2);
+  margin-bottom: 14px;
+}
+
+.hooks-table th, .hooks-table td {
+  padding: 9px 14px;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.hooks-table th {
+  background: var(--surface2);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.hooks-table td { color: var(--text-muted); }
+.hooks-table tr:last-child td { border-bottom: none; }
+.hooks-table tr:hover td { background: rgba(34,197,94,0.02); }
+.td-hook { color: var(--fst); font-weight: 600; white-space: nowrap; }
+
+.badge {
+  font-size: 9px; padding: 1px 7px; border-radius: 2px; border: 1px solid;
+}
+.b-req  { color: var(--fst); background: var(--fst-dim2); border-color: rgba(34,197,94,0.2); }
+.b-res  { color: var(--blue); background: var(--blue-dim); border-color: rgba(96,165,250,0.2); }
+.b-err  { color: var(--err);  background: var(--err-dim);  border-color: rgba(248,113,113,0.2); }
+.b-any  { color: var(--yellow);background:rgba(251,191,36,0.07); border-color: rgba(251,191,36,0.2); }
+
+/* SECTION */
+hr.divider { border: none; border-top: 1px solid var(--border2); margin: 50px 0; }
+.content-section { margin-bottom: 50px; }
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.sec-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fst);
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.sec-rule { flex: 1; height: 1px; background: var(--border2); }
+
+p { font-size: 14px; color: var(--text-muted); line-height: 1.8; margin-bottom: 10px; max-width: 820px; }
+p strong { color: var(--text); }
+
+code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--surface2);
+  color: var(--fst);
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--border2);
+}
+
+.dense-block {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 22px;
+  margin-top: 14px;
+}
+
+.dense-block p { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border2); max-width: none; }
+.dense-block p:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+.faq-list { margin-top: 14px; border: 1px solid var(--border2); border-radius: var(--r); overflow: hidden; }
+.faq-item { border-bottom: 1px solid var(--border2); }
+.faq-item:last-child { border-bottom: none; }
+
+.faq-q {
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: none;
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  font-family: var(--sans);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  transition: background 0.15s;
+}
+
+.faq-q:hover { background: var(--fst-dim2); }
+.faq-arrow { font-family: var(--mono); font-size: 11px; color: var(--text-dim); transition: transform 0.2s; flex-shrink: 0; }
+.faq-item.open .faq-arrow { transform: rotate(180deg); }
+
+.faq-a {
+  display: none;
+  padding: 0 18px 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.75;
+  border-top: 1px solid var(--border2);
+  background: var(--bg);
+}
+
+.faq-item.open .faq-a { display: block; }
+.faq-a code { color: var(--fst); background: var(--fst-dim2); }
+
+.subtools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stl {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  text-decoration: none;
+  display: block;
+  transition: border-color 0.15s;
+}
+
+.stl:hover { border-color: rgba(34,197,94,0.3); }
+.stl-eye  { font-family: var(--mono); font-size: 9px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; }
+.stl-name { font-family: var(--mono); font-size: 12px; color: var(--fst); font-weight: 500; }
+
+.tag-cloud { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 50px; }
+.tag {
+  font-family: var(--mono); font-size: 10px; color: var(--text-muted);
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 100px; padding: 4px 12px; cursor: default;
+}
+.tag:hover { color: var(--fst); border-color: rgba(34,197,94,0.3); }
+
+footer { border-top: 1px solid var(--border2); padding: 20px 0; position: relative; z-index: 1; }
+.footer-inner {
+  max-width: 1060px; margin: 0 auto; padding: 0 24px;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px;
+}
+footer p { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin: 0; }
 </style>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Fastify Lifecycle Hooks Diagram 2025","description":"Complete interactive diagram of Fastify request lifecycle hooks: onRequest, preParsing, preValidation, preHandler, handler, preSerialization, onSend, onResponse. Code examples for each hook.","keywords":"fastify lifecycle hooks diagram, fastify hooks lifecycle, fastify hooks, fastify onRequest, fastify preHandler"}
+</script>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the Fastify hooks lifecycle order?","acceptedAnswer":{"@type":"Answer","text":"The Fastify hooks execute in this order for a normal request: 1) onRequest — very first hook, before body is read. 2) preParsing — before body parsing. 3) preValidation — after parsing, before schema validation. 4) preHandler — after validation, before route handler. 5) handler — your route handler function. 6) preSerialization — before JSON serialization of response. 7) onSend — after serialization, before sending. 8) onResponse — after response is sent. For errors: onError hook is called. All hooks receive (request, reply, done) or async (request, reply)."}},{"@type":"Question","name":"What is the difference between onRequest and preHandler in Fastify?","acceptedAnswer":{"@type":"Answer","text":"onRequest fires immediately when a request arrives, before the body has been read or parsed. It's used for authentication, rate limiting, or IP blocking — you have access to headers but not the body. preHandler fires after the body has been parsed and validated against the JSON schema. It's used for authorization checks that need the request body, or business logic that should run before the handler. Both can call reply.send() to short-circuit the lifecycle."}}]}
+</script>
+
 </head>
 
 <body>
+<header>
+  <div class="header-inner">
+    <span class="logo-pill">Fastify</span>
+    <span class="logo-text"><strong>hooks-lifecycle</strong>-diagram &middot; 2025</span>
+  </div>
+</header>
 
-<div class="container">
+<div class="wrapper">
 
-<h1>Fastify Tools</h1>
+  <section class="hero">
+    <p class="hero-eyebrow">// Fastify v5 Reference</p>
+    <h1>Fastify <em>Lifecycle Hooks</em> Diagram —<br>Interactive Reference 2025</h1>
+    <p class="hero-sub">
+      <strong>Click any hook</strong> in the diagram to see its purpose, timing, and ready-to-use code. Complete lifecycle from <code>onRequest</code> to <code>onResponse</code>.
+    </p>
+  </section>
 
-<p>
-Optimize and debug Fastify applications with tools designed for high-performance APIs.
-Analyze hooks lifecycle, JSON schema validation, plugin architecture, and measure latency and throughput.
-</p>
+  <!-- DIAGRAM -->
 
-<h2>⚡ Available Fastify Tools</h2>
+  <div class="diag-shell">
+    <div class="diag-topbar">
+      <span class="topbar-label">// Fastify Request Lifecycle — click a hook to inspect</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-sm btn-fst" id="animBtn">Animate Flow</button>
+        <button class="btn-sm btn-ghost" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="diag-body">
+      <div class="flow-wrap" id="flowWrap"></div>
+      <div class="detail-panel" id="detailPanel" style="display:none;">
+        <div class="dp-name" id="dpName"></div>
+        <div class="dp-desc" id="dpDesc"></div>
+        <div class="code-block" id="dpCode"></div>
+      </div>
+    </div>
+  </div>
 
-<div class="tool-grid">
+  <hr class="divider">
 
-<a href="./hooks/hooks-lifecycle-visualizer.html" class="card">
-<h3>Hooks Lifecycle Visualizer</h3>
-<p>Understand Fastify hooks execution order and timing.</p>
-</a>
+  <!-- HOOKS TABLE -->
 
-<a href="./json/json-schema-analyzer.html" class="card">
-<h3>JSON Schema Analyzer</h3>
-<p>Validate and optimize Fastify schema definitions.</p>
-</a>
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">All Fastify hooks — quick reference</span>
+      <span class="sec-rule"></span>
+    </div>
+    <table class="hooks-table">
+      <thead>
+        <tr>
+          <th>Hook</th>
+          <th>Phase</th>
+          <th>Has body?</th>
+          <th>Validated?</th>
+          <th>Common use cases</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="td-hook">onRequest</td><td><span class="badge b-req">REQUEST</span></td><td style="font-family:var(--mono)">No</td><td style="font-family:var(--mono)">No</td><td>Auth headers, rate limiting, IP blocking, CORS</td></tr>
+        <tr><td class="td-hook">preParsing</td><td><span class="badge b-req">REQUEST</span></td><td style="font-family:var(--mono)">Stream</td><td style="font-family:var(--mono)">No</td><td>Modify raw body stream, custom body parsers</td></tr>
+        <tr><td class="td-hook">preValidation</td><td><span class="badge b-req">REQUEST</span></td><td style="font-family:var(--mono)">Yes</td><td style="font-family:var(--mono)">No</td><td>Sanitize body before schema validation</td></tr>
+        <tr><td class="td-hook">preHandler</td><td><span class="badge b-req">REQUEST</span></td><td style="font-family:var(--mono)">Yes</td><td style="font-family:var(--mono)">Yes</td><td>Authorization, body-aware auth, business logic</td></tr>
+        <tr><td class="td-hook">handler</td><td><span class="badge b-any">HANDLER</span></td><td style="font-family:var(--mono)">Yes</td><td style="font-family:var(--mono)">Yes</td><td>Your route logic — always required</td></tr>
+        <tr><td class="td-hook">preSerialization</td><td><span class="badge b-res">RESPONSE</span></td><td style="font-family:var(--mono)">—</td><td style="font-family:var(--mono)">—</td><td>Transform response payload before serialization</td></tr>
+        <tr><td class="td-hook">onSend</td><td><span class="badge b-res">RESPONSE</span></td><td style="font-family:var(--mono)">—</td><td style="font-family:var(--mono)">—</td><td>Modify serialized payload, add response headers</td></tr>
+        <tr><td class="td-hook">onResponse</td><td><span class="badge b-res">RESPONSE</span></td><td style="font-family:var(--mono)">—</td><td style="font-family:var(--mono)">—</td><td>Logging, metrics, cleanup — response already sent</td></tr>
+        <tr><td class="td-hook">onError</td><td><span class="badge b-err">ERROR</span></td><td style="font-family:var(--mono)">—</td><td style="font-family:var(--mono)">—</td><td>Custom error responses, error logging</td></tr>
+        <tr><td class="td-hook">onTimeout</td><td><span class="badge b-err">ERROR</span></td><td style="font-family:var(--mono)">—</td><td style="font-family:var(--mono)">—</td><td>Handle request timeout</td></tr>
+        <tr><td class="td-hook">onListen</td><td><span class="badge b-any">LIFECYCLE</span></td><td style="font-family:var(--mono)">—</td><td style="font-family:var(--mono)">—</td><td>Server started — warm up caches, register services</td></tr>
+        <tr><td class="td-hook">onClose</td><td><span class="badge b-any">LIFECYCLE</span></td><td style="font-family:var(--mono)">—</td><td style="font-family:var(--mono)">—</td><td>Graceful shutdown — close DB connections</td></tr>
+      </tbody>
+    </table>
+  </section>
 
-<a href="./latency/latency-tester.html" class="card">
-<h3>Latency Tester</h3>
-<p>Measure request latency under different conditions.</p>
-</a>
+  <!-- GUIDE -->
 
-<a href="./logging/logging-analyzer.html" class="card">
-<h3>Logging Analyzer</h3>
-<p>Analyze logs and request tracing.</p>
-</a>
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">Hook patterns — when to use each</span>
+      <span class="sec-rule"></span>
+    </div>
+    <div class="dense-block">
+      <p><strong>onRequest — authentication (token/header check)</strong><br>
+      Use <code>onRequest</code> for any check that doesn't need the request body — JWT token validation from Authorization header, API key check, rate limiting by IP, CORS preflight handling. It fires before body parsing so it's the most efficient place to reject unauthorized requests. Call <code>reply.send()</code> or <code>reply.code(401).send()</code> to short-circuit. Using <code>fastify-auth</code> or <code>@fastify/jwt</code> plugins? Their decorators run here.</p>
+      <p><strong>preHandler — authorization (body-aware logic)</strong><br>
+      Use <code>preHandler</code> when you need the request body for your security check. Example: you extract a <code>resourceId</code> from the body and verify the user owns that resource. By this point the body has been parsed and validated against the schema — <code>request.body</code> is available and typed. Also use for cross-cutting business logic that should run before every handler in a scope (audit logging, feature flag checks).</p>
+      <p><strong>preSerialization vs onSend — response transformation</strong><br>
+      <strong>preSerialization</strong> gives you the JavaScript object before it becomes a string — modify <code>payload</code> as an object. <strong>onSend</strong> gives you the already-serialized string — use it to modify headers or the raw string. For most use cases (wrapping response in <code>{"data": ..., "meta": ...}</code> envelope), use <code>preSerialization</code>. For gzip compression headers or content-length adjustments, use <code>onSend</code>.</p>
+    </div>
+  </section>
 
-<a href="./middleware-vs-hooks/comparison.html" class="card">
-<h3>Middleware vs Hooks</h3>
-<p>Compare Fastify hooks with traditional middleware.</p>
-</a>
+  <!-- FAQ -->
 
-<a href="./plugins/plugin-visualizer.html" class="card">
-<h3>Plugin Visualizer</h3>
-<p>Understand plugin registration and scope.</p>
-</a>
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">FAQ — Fastify hooks lifecycle</span>
+      <span class="sec-rule"></span>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What is the Fastify hooks lifecycle order?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">The complete order: <code>onRequest</code> → <code>preParsing</code> → <code>preValidation</code> → <code>preHandler</code> → <code>handler</code> → <code>preSerialization</code> → <code>onSend</code> → <code>onResponse</code>. If an error is thrown at any point, the lifecycle jumps to <code>onError</code>. Application-level hooks (registered with <code>fastify.addHook</code>) run before route-level hooks (registered in the route options). All hooks receive <code>(request, reply, done)</code> or use async/await.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What is the difference between onRequest and preHandler?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a"><code>onRequest</code> fires before body parsing — fastest rejection point. Use for header-based auth (JWT, API keys), rate limiting, IP blocking. <code>request.body</code> is null. <code>preHandler</code> fires after parsing and validation — body is available. Use for authorization checks that need body data, or business logic that needs the validated input. For performance: always reject at <code>onRequest</code> if the check doesn't require the body.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I apply a hook to specific routes only?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">Two ways: (1) <strong>Route-level hook</strong>: pass <code>preHandler</code> in the route options: <code>fastify.get('/path', { preHandler: myHook }, handler)</code>. (2) <strong>Plugin scope</strong>: wrap routes in a plugin with <code>fastify.register(async (scope) => { scope.addHook('preHandler', myHook); scope.get('/path', handler); })</code>. Fastify's encapsulation model ensures hooks registered in a plugin scope only apply to that scope — a key advantage over Express middleware.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I short-circuit the lifecycle in a hook?<span class="faq-arrow">&#9660;</span></button>
+        <div class="faq-a">Call <code>reply.send()</code> inside any hook to stop the lifecycle. For sync hooks using <code>done</code>: call <code>reply.send(payload); done();</code>. For async hooks: call <code>reply.send(payload)</code> and return (don't throw). To send an error: <code>reply.code(401).send({ error: 'Unauthorized' })</code>. Do NOT throw inside a callback-style hook — use <code>done(new Error(...))</code> instead. Async hooks can throw directly: <code>throw fastify.httpErrors.unauthorized()</code> (with <code>@fastify/sensible</code>).</div>
+      </div>
+    </div>
+  </section>
 
-<a href="./route-perf/route-performance-analyzer.html" class="card">
-<h3>Route Performance Analyzer</h3>
-<p>Detect slow routes and optimize handlers.</p>
-</a>
+  <section class="content-section">
+    <div class="sec-head">
+      <span class="sec-label">Fastify tools</span>
+      <span class="sec-rule"></span>
+    </div>
+    <div class="subtools-grid">
+      <a href="../json/" class="stl"><p class="stl-eye">schema //</p><span class="stl-name">JSON Schema Analyzer</span></a>
+      <a href="../latency/" class="stl"><p class="stl-eye">perf //</p><span class="stl-name">Latency Tester</span></a>
+      <a href="../plugins/" class="stl"><p class="stl-eye">plugins //</p><span class="stl-name">Plugin Visualizer</span></a>
+      <a href="../throughput/" class="stl"><p class="stl-eye">throughput //</p><span class="stl-name">Throughput Analyzer</span></a>
+      <a href="../route-perf/" class="stl"><p class="stl-eye">routes //</p><span class="stl-name">Route Performance</span></a>
+    </div>
+  </section>
 
-<a href="./schema/schema-validator.html" class="card">
-<h3>Schema Validator</h3>
-<p>Test request/response validation rules.</p>
-</a>
-
-<a href="./throughput/throughput-analyzer.html" class="card">
-<h3>Throughput Analyzer</h3>
-<p>Measure requests per second and scalability.</p>
-</a>
+  <div class="tag-cloud">
+    <span class="tag">fastify lifecycle hooks diagram</span>
+    <span class="tag">fastify hooks lifecycle</span>
+    <span class="tag">fastify hooks</span>
+    <span class="tag">fastify onRequest</span>
+    <span class="tag">fastify preHandler</span>
+    <span class="tag">fastify hooks order</span>
+    <span class="tag">fastify request lifecycle</span>
+    <span class="tag">fastify hooks examples</span>
+    <span class="tag">fastify v5 hooks</span>
+  </div>
 
 </div>
 
-<!-- LONG TAIL -->
+<footer>
+  <div class="footer-inner">
+    <p>fastify-hooks-lifecycle-diagram &middot; onRequest &middot; preHandler &middot; onResponse &middot; 2025</p>
+    <p>fastify v5 &middot; hooks reference &middot; lifecycle &middot; github pages</p>
+  </div>
+</footer>
 
-<h2>Fastify Optimization Use Cases</h2>
+<script>
+var HOOKS = [
+  {
+    id: 'incoming',
+    name: 'Incoming Request',
+    phase: 'Network',
+    sub: 'HTTP arrives',
+    color: '#60a5fa',
+    desc: 'An HTTP request arrives at the Fastify server. Fastify starts the lifecycle.',
+    code: '// No hook here — this is the entry point\n// Fastify receives the raw HTTP request\n// and begins the lifecycle immediately'
+  },
+  {
+    id: 'onRequest',
+    name: 'onRequest',
+    phase: 'Hook',
+    sub: 'no body yet',
+    color: '#22c55e',
+    desc: 'First hook in the lifecycle. Fires before body parsing — request.body is null. Use for authentication (JWT, API keys), rate limiting, IP blocking, CORS.',
+    code: 'fastify.addHook(<span class="cs">\'onRequest\'</span>, <span class="ck">async</span> (request, reply) => {\n  <span class="cm">// Verify JWT token from Authorization header</span>\n  <span class="ck">const</span> token = request.headers.authorization?.split(<span class="cs">\' \'</span>)[<span class="ct">1</span>];\n  <span class="ck">if</span> (!token) {\n    <span class="ck">return</span> reply.code(<span class="ct">401</span>).send({ error: <span class="cs">\'Unauthorized\'</span> });\n  }\n  request.user = <span class="ck">await</span> verifyToken(token);\n});'
+  },
+  {
+    id: 'preParsing',
+    name: 'preParsing',
+    phase: 'Hook',
+    sub: 'raw stream',
+    color: '#2dd4bf',
+    desc: 'Fires before body parsing. Receives the raw body stream. Used for custom body transformations, payload decryption, or streaming modifications.',
+    code: 'fastify.addHook(<span class="cs">\'preParsing\'</span>, <span class="ck">async</span> (request, reply, payload) => {\n  <span class="cm">// Decrypt or transform the raw body stream</span>\n  <span class="cm">// Must return the modified payload stream</span>\n  <span class="ck">const</span> decrypted = <span class="ck">await</span> decryptStream(payload);\n  <span class="ck">return</span> decrypted;\n});'
+  },
+  {
+    id: 'preValidation',
+    name: 'preValidation',
+    phase: 'Hook',
+    sub: 'body parsed',
+    color: '#a78bfa',
+    desc: 'Body is parsed, request.body is available, but schema validation has NOT run yet. Use to sanitize or transform the body before validation.',
+    code: 'fastify.addHook(<span class="cs">\'preValidation\'</span>, <span class="ck">async</span> (request, reply) => {\n  <span class="cm">// Sanitize before JSON schema validation</span>\n  <span class="ck">if</span> (request.body?.email) {\n    request.body.email = request.body.email.toLowerCase().trim();\n  }\n});'
+  },
+  {
+    id: 'preHandler',
+    name: 'preHandler',
+    phase: 'Hook',
+    sub: 'validated',
+    color: '#fb923c',
+    desc: 'Body parsed AND schema-validated. request.body is typed and clean. Use for authorization checks requiring body data, or business logic before the handler.',
+    code: 'fastify.addHook(<span class="cs">\'preHandler\'</span>, <span class="ck">async</span> (request, reply) => {\n  <span class="cm">// Authorization: check user owns the resource</span>\n  <span class="ck">const</span> { resourceId } = request.body;\n  <span class="ck">const</span> allowed = <span class="ck">await</span> checkOwnership(request.user.id, resourceId);\n  <span class="ck">if</span> (!allowed) {\n    <span class="ck">return</span> reply.code(<span class="ct">403</span>).send({ error: <span class="cs">\'Forbidden\'</span> });\n  }\n});'
+  },
+  {
+    id: 'handler',
+    name: 'handler',
+    phase: 'Route Handler',
+    sub: 'your logic',
+    color: '#fbbf24',
+    desc: 'Your route handler function. All hooks have passed. request.body is validated and ready. Return a value or call reply.send() to respond.',
+    code: 'fastify.post(<span class="cs">\'/api/items\'</span>, {\n  schema: {\n    body: { type: <span class="cs">\'object\'</span>, properties: { name: { type: <span class="cs">\'string\'</span> } } }\n  }\n}, <span class="ck">async</span> (request, reply) => {\n  <span class="ck">const</span> item = <span class="ck">await</span> db.create(request.body);\n  <span class="cm">// Returning a value auto-calls reply.send()</span>\n  <span class="ck">return</span> { id: item.id, name: item.name };\n});'
+  },
+  {
+    id: 'preSerialization',
+    name: 'preSerialization',
+    phase: 'Hook',
+    sub: 'JS object',
+    color: '#60a5fa',
+    desc: 'Fires before JSON serialization. payload is a JavaScript object. Use to wrap the response in an envelope, add metadata, or transform the response shape.',
+    code: 'fastify.addHook(<span class="cs">\'preSerialization\'</span>, <span class="ck">async</span> (request, reply, payload) => {\n  <span class="cm">// Wrap all responses in a standard envelope</span>\n  <span class="ck">return</span> {\n    data: payload,\n    meta: {\n      timestamp: Date.now(),\n      requestId: request.id\n    }\n  };\n});'
+  },
+  {
+    id: 'onSend',
+    name: 'onSend',
+    phase: 'Hook',
+    sub: 'serialized',
+    color: '#2dd4bf',
+    desc: 'Fires after serialization, before the response is sent. payload is a string/Buffer. Use to add response headers, compress, or modify the raw serialized string.',
+    code: 'fastify.addHook(<span class="cs">\'onSend\'</span>, <span class="ck">async</span> (request, reply, payload) => {\n  <span class="cm">// Add custom response header</span>\n  reply.header(<span class="cs">\'X-Response-Time\'</span>,\n    Date.now() - request.startTime);\n  <span class="cm">// payload is now a string — return it unchanged</span>\n  <span class="ck">return</span> payload;\n});'
+  },
+  {
+    id: 'onResponse',
+    name: 'onResponse',
+    phase: 'Hook',
+    sub: 'sent',
+    color: '#22c55e',
+    desc: 'Response has been sent to the client. Cannot modify the response. Use for logging, metrics collection, analytics, cache invalidation, or cleanup.',
+    code: 'fastify.addHook(<span class="cs">\'onResponse\'</span>, <span class="ck">async</span> (request, reply) => {\n  <span class="cm">// Log request metrics after response is sent</span>\n  metrics.record({\n    route: request.routeOptions.url,\n    method: request.method,\n    statusCode: reply.statusCode,\n    duration: reply.elapsedTime\n  });\n});'
+  }
+];
 
-<ul>
-<li>How Fastify hooks lifecycle works</li>
-<li>How to optimize Fastify JSON schema validation</li>
-<li>Why Fastify is faster than Express</li>
-<li>How to measure Fastify throughput</li>
-<li>How to reduce latency in Fastify APIs</li>
-<li>How Fastify plugin system works</li>
-<li>How to debug Fastify routing performance</li>
-</ul>
+var activeNodeId = null;
+var animInterval = null;
 
-<!-- FAQ -->
+function renderFlow() {
+  var wrap = document.getElementById('flowWrap');
+  wrap.innerHTML = '';
 
-<div class="faq">
+  HOOKS.forEach(function(hook, i) {
+    if (i > 0) {
+      var arrow = document.createElement('div');
+      arrow.className = 'flow-arrow';
+      arrow.id = 'arrow-' + i;
+      wrap.appendChild(arrow);
+    }
 
-<h2>Frequently Asked Questions</h2>
+    var row = document.createElement('div');
+    row.className = 'flow-row';
 
-<h3>Why is Fastify so fast?</h3>
-<p>
-Fastify uses schema-based validation and a highly optimized architecture for handling requests efficiently.
-</p>
+    var node = document.createElement('div');
+    node.className = 'flow-node';
+    node.id = 'node-' + hook.id;
+    node.style.color = hook.color;
+    node.style.borderColor = hook.color + '50';
+    node.style.background = hook.color + '0d';
 
-<h3>What are hooks in Fastify?</h3>
-<p>
-Hooks allow you to run logic at different stages of the request lifecycle, similar to middleware but more structured.
-</p>
+    var phase = Object.assign(document.createElement('div'), { className: 'fn-phase', textContent: hook.phase });
+    var name  = Object.assign(document.createElement('div'), { className: 'fn-name', textContent: hook.name });
+    var sub   = Object.assign(document.createElement('div'), { className: 'fn-sub', textContent: hook.sub });
 
-<h3>How does Fastify handle validation?</h3>
-<p>
-Fastify uses JSON schema validation for fast and predictable request validation.
-</p>
+    node.appendChild(phase); node.appendChild(name); node.appendChild(sub);
+    node.addEventListener('click', function(h) { return function() { selectHook(h); }; }(hook));
 
-<h3>What is throughput in APIs?</h3>
-<p>
-Throughput measures how many requests your server can handle per second.
-</p>
+    // Error branch after preHandler
+    if (hook.id === 'preValidation') {
+      var branchWrap = document.createElement('div');
+      branchWrap.style.cssText = 'display:flex;align-items:center;gap:0;width:100%;justify-content:center;position:relative;';
+      branchWrap.appendChild(node);
 
-<h3>How can I improve performance?</h3>
-<p>
-Use schemas, minimize overhead, optimize routes, and leverage Fastify plugins.
-</p>
+      var errLine = document.createElement('div');
+      errLine.style.cssText = 'width:50px;height:1px;background:rgba(248,113,113,0.3);margin-top:8px;flex-shrink:0;';
+      var errN = document.createElement('div');
+      errN.className = 'err-node';
+      errN.style.cssText = 'font-family:var(--mono);font-size:10px;color:var(--err);padding:6px 10px;border:1px solid rgba(248,113,113,0.25);border-radius:5px;background:rgba(248,113,113,0.05);white-space:nowrap;';
+      errN.textContent = 'onError ← if error thrown';
 
-</div>
+      branchWrap.appendChild(errLine); branchWrap.appendChild(errN);
+      row.appendChild(branchWrap);
+    } else {
+      row.appendChild(node);
+    }
 
-<!-- INTERNAL BOOST -->
+    wrap.appendChild(row);
+  });
+}
 
-<h2>Related Topics</h2>
+function selectHook(hook) {
+  stopAnim();
 
-<p>
-These tools integrate with backend performance engineering, API optimization,
-and high-throughput system design.
-</p>
+  document.querySelectorAll('.flow-node').forEach(function(n) {
+    n.classList.remove('active-node');
+    n.style.boxShadow = '';
+  });
 
-</div>
+  var node = document.getElementById('node-' + hook.id);
+  if (node) {
+    node.classList.add('active-node');
+    node.style.boxShadow = '0 0 18px ' + hook.color + '60';
+  }
+
+  document.getElementById('dpName').textContent = hook.name + ' (' + hook.phase + ')';
+  document.getElementById('dpDesc').textContent = hook.desc;
+  document.getElementById('dpCode').innerHTML = hook.code;
+  document.getElementById('detailPanel').style.display = 'block';
+  document.getElementById('detailPanel').style.borderTopColor = hook.color;
+
+  activeNodeId = hook.id;
+}
+
+var animStep = 0;
+
+function startAnim() {
+  stopAnim();
+  animStep = 0;
+  document.getElementById('animBtn').textContent = 'Stop';
+  document.getElementById('animBtn').onclick = stopAnim;
+
+  function step() {
+    if (animStep >= HOOKS.length) {
+      animStep = 0;
+      document.getElementById('animBtn').textContent = 'Animate Flow';
+      document.getElementById('animBtn').onclick = startAnim;
+      return;
+    }
+    selectHook(HOOKS[animStep]);
+    animStep++;
+    animInterval = setTimeout(step, 900);
+  }
+
+  step();
+}
+
+function stopAnim() {
+  if (animInterval) { clearTimeout(animInterval); animInterval = null; }
+  document.getElementById('animBtn').textContent = 'Animate Flow';
+  document.getElementById('animBtn').onclick = startAnim;
+}
+
+function resetDiagram() {
+  stopAnim();
+  document.querySelectorAll('.flow-node').forEach(function(n) {
+    n.classList.remove('active-node');
+    n.style.boxShadow = '';
+  });
+  document.getElementById('detailPanel').style.display = 'none';
+  activeNodeId = null;
+}
+
+function toggleFaq(btn) {
+  btn.parentElement.classList.toggle('open');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderFlow();
+  document.getElementById('animBtn').addEventListener('click', startAnim);
+  document.getElementById('resetBtn').addEventListener('click', resetDiagram);
+});
+</script>
 
 </body>
 </html>
